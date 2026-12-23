@@ -1,0 +1,6 @@
+# JitPack builds a version from its git tag: https://jitpack.io/#Baboon-Labs/ludport-android
+# Coordinates: com.github.Baboon-Labs:ludport-android:<version>
+jdk:
+  - openjdk21
+install:
+  - ./gradlew :ludport:publishReleasePublicationToMavenLocal

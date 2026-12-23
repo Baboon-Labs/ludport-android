@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets the check app reach a Ludport stack on this computer over plain HTTP
+     (localhost, through `adb reverse`; see build.gradle.kts). Release builds have no such exception. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/local_stack_only" />
+</manifest>

@@ -1,0 +1,93 @@
+Ludport Library License, version 1.0
+
+Copyright (c) 2026 Ludport
+
+You may use this library under either one of these two licenses. You choose which:
+
+  (a) the Ludport Library License 1.0, which is the text below; or
+  (b) the GNU General Public License, version 2 or (at your option) any later version, as published by
+      the Free Software Foundation. The file LICENSE-GPL holds the text of version 2.
+
+Option (b) is for games that are released under the GPL. If you choose it, the GPL's rules apply to the
+library and the rules below do not. For every other game, choose (a).
+
+SPDX-License-Identifier: LicenseRef-Ludport-1.0 OR GPL-2.0-or-later
+
+In short, and only as a guide to option (a): use the library in any game, free or paid, as long as it
+connects the game to Ludport. Don't use it with another service, don't build a competitor to Ludport from
+it, and don't publish it as your own library. The numbered text is what counts.
+
+1. The words used here
+
+"Ludport" is the online service at ludport.com and Baboon Labs, which runs it. "The Library" is the
+software and documentation this file came with, all or part of it, changed or not, as source code or
+compiled. "Your Game" is any game, app or other program that you make, or that is made for you, and that
+uses the Library to work with Ludport.
+
+2. What you may do
+
+Ludport lets you do the following, everywhere in the world and free of charge, for as long as you follow
+this license:
+
+(a) use and copy the Library to make, test and run Your Game;
+(b) change the Library for Your Game;
+(c) include the Library, changed or not, as source code or compiled, in Your Game, and publish, give away
+    or sell Your Game on any platform and in any store;
+(d) let players install, play and copy Your Game;
+(e) keep the Library in the source code of Your Game, also when that source code is public, and let others
+    build, change and publish Your Game under this same license for the Library;
+(f) let other people and tools, such as employees, contractors and AI agents, do these things for you.
+
+Your Game is yours. This license gives Ludport no rights in it and does not ask you to publish its source
+code.
+
+3. What you may not do
+
+(a) Do not use the Library with a multiplayer service or game backend other than Ludport. Your Game may use
+    other services next to Ludport, as long as it does not use the Library for them. Playing offline and
+    testing against a stand-in server of your own are fine.
+(b) Do not use the Library to make or offer a product or service that competes with Ludport.
+(c) Do not publish, sell or hand out the Library on its own, or as part of another library, SDK, engine,
+    template or developer tool. Including it in Your Game as section 2 allows is fine. So is a public copy
+    (a fork) on the site where Ludport publishes the Library, made to suggest a change to Ludport or to
+    change the Library for Your Game.
+(d) Do not remove this file or the copyright notices from the Library's source code.
+
+4. Notices
+
+Keep this file with every copy of the Library's source code. A compiled game does not have to show it.
+
+5. Samples and code examples
+
+Sample games and apps that come with the Library, and code examples in its documentation, are there to be
+copied. You may use, change and publish them in any way, without a notice and without the limits in
+section 3. This does not cover the Library they use.
+
+6. Other people's software
+
+Software by others that the Library uses, downloads or includes keeps its own license. This license does
+not change it.
+
+7. Names, logos and the service
+
+You may say that Your Game uses Ludport. This license gives no other right to Ludport's names and logos.
+Using the online service has its own terms: https://ludport.com/terms/
+
+8. Changes you send to Ludport
+
+If you send Ludport a change to the Library, you still own it, and you let Ludport use, change and publish
+it, and license it to others under any terms, free of charge and without an end date. Only send what you
+have the right to send.
+
+9. When this license ends
+
+If you break this license, it ends for you 30 days after Ludport tells you so, unless you put it right
+before then. When it ends, stop using the Library and stop handing it out. Players may keep the copies of
+Your Game they already have. Sections 3, 7, 8, 9 and 10 continue to apply.
+
+10. No warranty, and limits on liability
+
+THE LIBRARY IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. AS FAR
+AS THE LAW ALLOWS, LUDPORT IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT,
+TORT OR OTHERWISE, ARISING FROM THE LIBRARY OR ITS USE.

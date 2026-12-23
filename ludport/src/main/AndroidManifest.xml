@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only permission Ludport needs; it is merged into the app's manifest. Connections are https and wss only:
+     the library adds no network security config and allows no cleartext traffic. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
