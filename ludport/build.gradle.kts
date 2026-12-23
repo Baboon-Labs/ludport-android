@@ -38,7 +38,7 @@ kotlin {
 // Gradle does not track a test's environment variables. Without this, asking for the integration tests right after a
 // plain test run is "up to date" and silently skips them.
 tasks.withType<Test>().configureEach {
-    for (name in listOf("LUDPORT_TEST_BASE_URL", "LUDPORT_TEST_PUBLIC_KEY", "LUDPORT_TEST_LINE_PUBLIC_KEY")) {
+    for (name in listOf("LUDPORT_TEST_BASE_URL", "LUDPORT_TEST_PUBLIC_KEY", "LUDPORT_TEST_LINE_PUBLIC_KEY", "LUDPORT_TEST_MAP_PUBLIC_KEY")) {
         inputs.property(name, providers.environmentVariable(name).orElse(""))
     }
 }

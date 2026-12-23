@@ -77,6 +77,41 @@ class IntegrationTests {
     }
 
     @Test
+    fun twoPlayersBuildOnOneMap() {
+        val key = System.getenv("LUDPORT_TEST_MAP_PUBLIC_KEY")
+        assumeTrue("set LUDPORT_TEST_MAP_PUBLIC_KEY to run", key != null)
+        play {
+            val code = roomCode()
+            val a = client("kotlin-a", key = key!!).join(room = code, handlesAppLifecycle = false)
+            val b = client("kotlin-b", key = key).join(room = code, handlesAppLifecycle = false)
+            val mine = a.map!!
+            val theirs = b.map!!
+            mine.watch(0, 0)
+            waitUntil("25 areas") { mine.areas.size == 25 }
+            for (i in 0 until 3000) assertTrue(mine.set(i % 50 - 25, i / 1000, i / 50 % 20 - 10, i % 255 + 1))
+            theirs.watch(0, 0)
+            waitUntil("b sees every cell") { (0 until 3000).all { i -> theirs.get(i % 50 - 25, i / 1000, i / 50 % 20 - 10) == i % 255 + 1 } }
+            val seen = ArrayList<MapCell>()
+            mine.onCell { seen += it }
+            theirs.set(-1, 63, -1, 200)
+            waitUntil("a sees b's change") { seen == listOf(MapCell(-1, 63, -1, 200, b.myId)) }
+            // A dropout: what b builds meanwhile is there afterwards, and so is what a builds.
+            a.simulateNetworkDrop()
+            waitUntil("the drop", everyMs = 1) { a.connection.value == ConnectionState.Reconnecting }
+            mine.set(5, 40, 5, 9)
+            theirs.set(6, 40, 5, 10)
+            waitUntil("the same map again") { mine.get(6, 40, 5) == 10 && theirs.get(5, 40, 5) == 9 }
+            mine.watch(2000, -2000)
+            waitUntil("far away") { mine.has(2000, -2000) && !mine.has(0, 0) }
+            mine.watch(0, 0)
+            waitUntil("home again") { mine.get(6, 40, 5) == 10 }
+            val plain = client("kotlin-c").join(handlesAppLifecycle = false)
+            assertTrue(plain.map == null)
+            for (r in listOf(a, b, plain)) r.leave()
+        }
+    }
+
+    @Test
     fun twoPlayersPlayBothWays() = play {
         val code = roomCode()
         val started = System.currentTimeMillis()

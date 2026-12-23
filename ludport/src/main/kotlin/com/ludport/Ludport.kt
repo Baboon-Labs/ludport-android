@@ -39,7 +39,7 @@ import kotlin.coroutines.resumeWithException
  */
 public object Ludport {
     /** This library's version, sent nowhere; for your logs. */
-    public const val VERSION: String = "0.7.0"
+    public const val VERSION: String = "0.8.0"
 
     /** The protocol version this library speaks (hello `v`). */
     public const val PROTOCOL_VERSION: Int = 2

@@ -34,6 +34,8 @@ class WireTests {
         assertEquals("140082676fd0", hex(Wire.send("go", JsonValue.Null, Wire.HOST)))
         assertEquals("138162d703fbff01", hex(Wire.send("b", JsonValue.of(byteArrayOf(-5, -1, 1)))))
         assertEquals("10e281748470696e67816e05", hex(Wire.request(o("t" to "ping", "n" to 5))))
+        assertEquals("15ffff012c03", hex(Wire.watch(-1, 300, 3)))
+        assertEquals("16000280000005073fff00", hex(Wire.cells(2, -32768, byteArrayOf(0, 5, 7, 63, -1, 0))))
     }
 
     @Test
@@ -47,6 +49,10 @@ class WireTests {
         assertEquals(o("t" to "msg", "from" to b, "type" to "hit", "data" to listOf(-5, null)), read("046483686974f2b005d0"))
         assertEquals(o("t" to "state", "from" to "server", "players" to mapOf(a to mapOf("s" to 1), b to emptyMap<String, Any>())), read("050001e181730164e0"))
         assertEquals(o("t" to "pong", "n" to 5), read("06e2817484706f6e67816e05"))
+        assertEquals(o("t" to "area", "x" to -2, "z" to 1, "part" to 1, "parts" to 2, "data" to byteArrayOf(0x78, -100)), read("08fffe00010102789c"))
+        assertEquals(o("t" to "cells", "from" to b, "x" to 2, "z" to -1, "data" to byteArrayOf(0, 5, 7, 63, -1, 0)), read("09640002ffff0005073fff00"))
+        assertEquals(o("t" to "cells", "from" to "server", "x" to 0, "z" to 0, "data" to byteArrayOf(0, 5, 7)), read("090000000000000507"))
+        assertFailsWith<Wire.Damaged> { read("08fffe0001") }
         val welcome = read("07e183796f7582416c0183416461e18178056480e0")!!
         assertEquals("Al", welcome["you"]?.string)
         val players = welcome["players"]!!.obj!!

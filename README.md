@@ -4,7 +4,7 @@ Online multiplayer for Android apps and games written in Kotlin or Java: rooms, 
 same as the [JavaScript SDK](https://docs.ludport.com/sdk/room-api/). Built on OkHttp and kotlinx-coroutines.
 Documentation: [docs.ludport.com](https://docs.ludport.com/sdk/native/).
 
-**Status: experimental, 0.7.0.** Tested on the JVM against a mock server and a local Ludport stack. Earlier versions
+**Status: experimental, 0.8.0.** Tested on the JVM against a mock server and a local Ludport stack. Earlier versions
 also ran on an Android 15 emulator, including a build shrunk with R8. Leaderboards (0.4.0) and what is
 new in [0.5.0](#new-in-050) and [0.6.0](#new-in-060) have not run on the emulator yet, and no version has run on a physical Android device. See
 [Testing](#testing).
@@ -16,6 +16,11 @@ new in [0.5.0](#new-in-050) and [0.6.0](#new-in-060) have not run on the emulato
 | Dependencies | OkHttp 5.5, kotlinx-coroutines 1.10, androidx.lifecycle (process) 2.11 |
 | Permissions | `INTERNET` only (merged into your manifest) |
 | R8 / ProGuard | no rules needed |
+
+## New in 0.8.0
+
+`room.map`: [big worlds that players build](#big-worlds-that-players-build-new-in-080), blocks, tiles or terrain, up to 4 MB, together
+with players on every other platform. Nothing changes for a game that doesn't use it.
 
 ## New in 0.7.0
 
@@ -42,7 +47,7 @@ More on [Dropouts, host and ping](https://docs.ludport.com/sdk/connection/).
 ## New in 0.5.0
 
 - **Compact messages.** Everything a room sends and receives now travels in bytes instead of JSON text, a fraction of the
-  size. Your code stays the same. Ludport is about to stop accepting the old form, so apps built with 0.4.0 or older need
+  size. Your code stays the same. Ludport no longer accepts the old form, so apps built with 0.4.0 or older need
   this version.
 - **Raw bytes** as a value: pass a `ByteArray` in state and events, read it with `.bytes`. A browser gets a `Uint8Array`.
 - **`format`**, the version of your game's own messages: set `client.format = 2` before you join. Players with different numbers
@@ -71,11 +76,11 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation("com.github.Baboon-Labs:ludport-android:0.7.0")
+    implementation("com.github.Baboon-Labs:ludport-android:0.8.0")
 }
 ```
 
-Versions are plain semver tags (`0.7.0`, no `v`); a published version is never changed.
+Versions are plain semver tags (`0.8.0`, no `v`); a published version is never changed.
 
 No other setup: no permission besides `INTERNET` (which the library declares), no backup rules, no network security
 config. Connections are https and wss only. To reach a Ludport stack on your computer during development, allow
@@ -183,8 +188,8 @@ and stays connected. If a message cannot be sent, the room treats the connection
 ## Saved data
 
 Progress that survives rooms, servers and devices, kept by Ludport (docs.ludport.com saved data; the same as the
-JavaScript SDK's `data` and `identity`). Switch it on in the game's settings first (`SAVED_DATA_OFF` means Ludport
-hasn't opened it to this game yet). Calls go over HTTPS straight to Ludport, never through a room: load at the
+JavaScript SDK's `data` and `identity`). Switch it on in the game's settings first (until then calls answer
+`SAVED_DATA_OFF`). Calls go over HTTPS straight to Ludport, never through a room: load at the
 title screen and save at milestones, never per frame. Call them from any coroutine; the HTTP runs off the main
 thread and the client's state stays on it. Joins, player registration, saved data and identity calls all refuse
 plain `http://` except to localhost.
@@ -243,6 +248,26 @@ A room's shared state normally resets when everyone leaves. A game with `worlds:
   `false`) and `error.playerMessage` tells the player the game has reached its limit of saved rooms.
 - Keep player progress in `client.data.player`, never in the world; deleting or resetting a world never touches
   player saves.
+
+### Big worlds that players build (new in 0.8.0)
+
+For blocks, tiles or terrain, switch the game's setting `map` on (`"anyone"`, or `"host"` when only the host may build). Then
+`room.map` holds one number from 0 to 255 per cell, 64 cells high, as wide as players build, up to 4 MB packed. A player has
+only the areas around them, 16 x 16 cells each:
+
+```kotlin
+val map = room.map ?: return                     // null while the setting is off
+map.onArea { area -> buildMesh(area) }           // the cell at area.x + a, y, area.z + b is area.cells[y * 256 + b * 16 + a]
+map.onAreaGone { x, z -> removeMesh(x, z) }
+map.onCell { cell -> changeMesh(cell) }          // x, y, z, value, from: someone else changed a cell
+
+map.watch(playerX, playerZ, distance = 2)        // whole cells, as the player moves; distance: areas to see each way
+map.set(x, y, z, STONE)                          // for everyone; you see it at once, so draw it yourself
+```
+
+`map.get(x, y, z)`, `map.has(x, z)` and `map.areas` read. 0 means "nobody changed this": make the ground from a fixed seed on
+every device and store only what players change, with a number of your own for "dug away". A change that the server refuses
+(`MAP_FULL`, `MAP_NOT_ALLOWED`) is taken back with `onCell`. In a kept world the map is there again next time.
 
 ### Moving a player to another device
 

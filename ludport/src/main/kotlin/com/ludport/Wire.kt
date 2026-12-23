@@ -18,6 +18,8 @@ internal object Wire {
     const val STATES = 0x05
     const val MESSAGE = 0x06
     const val WELCOME = 0x07
+    const val AREA = 0x08
+    const val CHANGED = 0x09
 
     // From this library:
     const val REQUEST = 0x10
@@ -25,6 +27,8 @@ internal object Wire {
     const val SET_SHARED = 0x12
     const val SEND = 0x13
     const val SEND_TO = 0x14
+    const val WATCH = 0x15
+    const val CELLS = 0x16
 
     /** Stands for the room's host in [send]. */
     const val HOST = 0
@@ -57,6 +61,15 @@ internal object Wire {
             string(type)
             value(data)
         }
+
+    /** The part of the room's map around you: area x, area z and how many areas to see each way. */
+    fun watch(x: Int, z: Int, distance: Int): ByteArray = area(WATCH, x, z) + distance.toByte()
+
+    /** Changes to one area of the map, three bytes for each cell: its number in the area (two) and its value. */
+    fun cells(x: Int, z: Int, changes: ByteArray): ByteArray = area(CELLS, x, z) + changes
+
+    private fun area(op: Int, x: Int, z: Int) =
+        byteArrayOf(op.toByte(), (x shr 8).toByte(), x.toByte(), (z shr 8).toByte(), z.toByte())
 
     /** Bytes one key of a patch takes. */
     fun entrySize(key: String, value: JsonValue): Int = Writer().apply { pair(key, value, 0) }.out.size()
@@ -115,6 +128,19 @@ internal object Wire {
                         message["players"] = JsonValue.Object(players)
                     }
                 }
+            }
+            // About the room's map; x and z count areas, not cells.
+            AREA, CHANGED -> {
+                message = LinkedHashMap()
+                message["t"] = JsonValue.Str(if (op == AREA) "area" else "cells")
+                if (op == CHANGED) message["from"] = JsonValue.Str(r.player(ids))
+                message["x"] = JsonValue.of(r.i16())
+                message["z"] = JsonValue.of(r.i16())
+                if (op == AREA) {
+                    message["part"] = JsonValue.of(r.byte())
+                    message["parts"] = JsonValue.of(r.byte())
+                }
+                message["data"] = JsonValue.of(r.rest())
             }
             else -> throw Damaged()
         }
@@ -228,6 +254,13 @@ internal object Wire {
         }
 
         private fun u16(): Int = (byte() shl 8) or byte()
+
+        fun i16(): Int = u16().toShort().toInt()
+
+        fun rest(): ByteArray {
+            val n = left
+            return b.copyOfRange(take(n), b.size)
+        }
 
         /** Moves past [n] bytes and returns where they start. */
         private fun take(n: Int): Int {

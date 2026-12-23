@@ -189,6 +189,10 @@ public class Room internal constructor(
     public var limits: Limits? = null
         private set
 
+    /** The big world players build together, in games with the setting `map`; null in others. */
+    public var map: RoomMap? = null
+        private set
+
     /** The region hosting this room. */
     public var region: Region? = null
         private set
@@ -253,6 +257,7 @@ public class Room internal constructor(
     private var moving = false
     private val outbox = ArrayDeque<ByteArray>()
     private var drainJob: Job? = null
+    private var mapJob: Job? = null
     private var budget = SendBudget()
 
     private var staged: JsonObject = emptyMap()
@@ -676,6 +681,8 @@ public class Room internal constructor(
         stableJob = null
         drainJob?.cancel()
         drainJob = null
+        mapJob?.cancel()
+        mapJob = null
         outbox.clear()
         socket?.close(closeCode)
         socket = null
@@ -1036,6 +1043,26 @@ public class Room internal constructor(
         }
     }
 
+    /** Sends the map's messages soon, so what the game changes at one moment goes out together. */
+    private fun sendMap(afterSeconds: Double = 0.0) {
+        if (mapJob != null || !canSend) return
+        mapJob = scope.launch {
+            delay(ceil(afterSeconds * 1000).toLong())
+            mapJob = null
+            sendMapNow()
+        }
+    }
+
+    private fun sendMapNow() {
+        while (canSend) {
+            val next = map?.next(clock(), frameLimit) ?: return
+            // What the game sent before goes first.
+            val wait = if (outbox.isEmpty()) max(next.wait, budget.wait(next.bytes, clock())) else 0.05
+            if (wait > 0) return sendMap(wait)
+            transmit(map?.take(clock(), frameLimit) ?: return)
+        }
+    }
+
     private fun report(refusal: Wire.Refused, what: String) {
         val error = when (refusal) {
             is Wire.Refused.NotFinite -> MultiplayerError(
@@ -1130,6 +1157,7 @@ public class Room internal constructor(
                 }
                 emit(RoomEvent.State)
             }
+            "area", "cells" -> map?.receive(msg)
             "msg" -> emit(
                 RoomEvent.Message(Message(msg["from"]?.string ?: "", msg["type"]?.string ?: "", msg["data"] ?: JsonValue.Null)),
             )
@@ -1200,6 +1228,12 @@ public class Room internal constructor(
         aheads.clear()
         roomClock.welcome(shared, nowMs())
         runClock()
+        val settings = msg["map"]?.obj
+        if (settings == null) {
+            map = null
+        } else {
+            (map ?: RoomMap({ isHost }, { sendMap() }).also { map = it }).connected(settings, fresh = moved)
+        }
         for (p in next.values) track(p.id, p.state, p.state)
         if (!atRest) restIn(500.0)
         // The backoff starts again from its first step only once this connection has stayed up a while, so a room that
